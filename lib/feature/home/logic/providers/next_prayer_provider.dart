@@ -128,7 +128,12 @@ NextPrayerModel? calculateNextPrayer(Azan azan) {
 
 DateTime? _parsePrayerTime(String timeStr, DateTime date) {
   try {
-    final clean = timeStr.split(' ').first.trim();
+    const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    const englishDigits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    var clean = timeStr.split(' ').first.trim();
+    for (int i = 0; i < 10; i++) {
+      clean = clean.replaceAll(arabicDigits[i], englishDigits[i]);
+    }
     final parts = clean.split(':');
     final hour = int.parse(parts[0]);
     final minute = int.parse(parts[1]);
