@@ -2,7 +2,8 @@ enum HabitCategory {
   sunan("السنن الرواتب والنوافل"),
   azkar("أذكار اليوم والليلة"),
   quran("الورد القرآني"),
-  fasting("الصيام المستحب");
+  fasting("الصيام المستحب"),
+  custom("عباداتي المضافة");
 
   final String title;
   const HabitCategory(this.title);
@@ -14,6 +15,7 @@ class HabitItem {
   final String description;
   final HabitCategory category;
   final bool isCompleted;
+  final bool isCustom;
 
   const HabitItem({
     required this.id,
@@ -21,6 +23,7 @@ class HabitItem {
     required this.description,
     required this.category,
     this.isCompleted = false,
+    this.isCustom = false,
   });
 
   HabitItem copyWith({
@@ -29,6 +32,7 @@ class HabitItem {
     String? description,
     HabitCategory? category,
     bool? isCompleted,
+    bool? isCustom,
   }) {
     return HabitItem(
       id: id ?? this.id,
@@ -36,6 +40,7 @@ class HabitItem {
       description: description ?? this.description,
       category: category ?? this.category,
       isCompleted: isCompleted ?? this.isCompleted,
+      isCustom: isCustom ?? this.isCustom,
     );
   }
 
@@ -45,6 +50,7 @@ class HabitItem {
         'description': description,
         'category': category.name,
         'isCompleted': isCompleted,
+        'isCustom': isCustom,
       };
 
   factory HabitItem.fromJson(Map<String, dynamic> json) => HabitItem(
@@ -56,6 +62,7 @@ class HabitItem {
           orElse: () => HabitCategory.sunan,
         ),
         isCompleted: json['isCompleted'] as bool? ?? false,
+        isCustom: json['isCustom'] as bool? ?? false,
       );
 }
 

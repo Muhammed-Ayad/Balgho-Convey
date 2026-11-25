@@ -6,6 +6,7 @@ import 'package:great_quran/core/widgets/error_widget.dart';
 import 'package:great_quran/core/widgets/loading_widget.dart';
 import 'package:great_quran/feature/habits/logic/models/habit_item.dart';
 import 'package:great_quran/feature/habits/logic/providers/habits_provider.dart';
+import 'package:great_quran/feature/habits/view/widgets/add_custom_habit_sheet.dart';
 import 'package:great_quran/feature/habits/view/widgets/habit_progress_card.dart';
 import 'package:great_quran/feature/habits/view/widgets/habit_tile_widget.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -16,10 +17,22 @@ class HabitsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(DailyHabitsNotifier.provider);
+    final primary = context.colorScheme.primary;
 
     return Scaffold(
       appBar: const CustomAppBar(
         title: "سجل الورد والعبادات اليومية",
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => AddCustomHabitSheet.show(context),
+        backgroundColor: primary,
+        foregroundColor: Colors.white,
+        icon: const Icon(Icons.add_rounded),
+        label: const Text(
+          "إضافة عبادة",
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        elevation: 3,
       ),
       body: state.when(
         data: (habitsState) {
@@ -29,7 +42,7 @@ class HabitsScreen extends ConsumerWidget {
           }
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.only(bottom: D.sizeXXLarge),
+            padding: const EdgeInsets.only(bottom: 100),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -50,6 +63,9 @@ class HabitsScreen extends ConsumerWidget {
                                 .read(DailyHabitsNotifier.provider.notifier)
                                 .toggleHabit(habit.id);
                           },
+                          onDelete: habit.isCustom
+                              ? () => _confirmDelete(context, ref, habit)
+                              : null,
                         );
                       }),
                       const SizedBox(height: D.sizeSmall),
@@ -67,6 +83,47 @@ class HabitsScreen extends ConsumerWidget {
             ref.read(DailyHabitsNotifier.provider.notifier).fetchHabits();
           },
         ),
+      ),
+    );
+  }
+
+  void _confirmDelete(
+    BuildContext context,
+    WidgetRef ref,
+    HabitItem habit,
+  ) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(D.sizeLarge),
+        ),
+        title: const Text(
+          "حذف العبادة",
+          textAlign: TextAlign.right,
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        content: Text(
+          "هل تريد حذف «${habit.title}» من قائمة عباداتك؟",
+          textAlign: TextAlign.right,
+        ),
+        actionsAlignment: MainAxisAlignment.start,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text("إلغاء"),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              ref
+                  .read(DailyHabitsNotifier.provider.notifier)
+                  .deleteCustomHabit(habit.id);
+            },
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text("حذف"),
+          ),
+        ],
       ),
     );
   }
