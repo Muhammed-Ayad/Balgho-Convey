@@ -58,8 +58,6 @@ class NotificationSchedulerService {
 
   static const int idTestNotification = 999;
 
-  /// Number of days to schedule in advance. A rolling 7-day schedule
-  /// ensures exact times without relying on buggy native daily repeats.
   static const int daysToSchedule = 7;
   static const int dayOffsetMultiplier = 10000;
 

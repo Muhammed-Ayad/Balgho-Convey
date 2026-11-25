@@ -48,33 +48,26 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      // App bar & navigation
       expect(find.text("قلق"), findsOneWidget);
       expect(find.text("1 / 2"), findsOneWidget);
       expect(find.byType(VerseProgressIndicatorWidget), findsOneWidget);
       expect(find.byType(VersePageCard), findsOneWidget);
       expect(find.byType(VerseAudioPlayerBar), findsOneWidget);
 
-      // Feeling Image removed as requested
       expect(find.byType(Image), findsNothing);
 
-      // Element 1: Surah name & Ayah number
       expect(find.text("التوبة • الآية 51"), findsOneWidget);
 
-      // Element 2: Full Quranic Ayah text
       expect(find.text("قُل لَّن يُصِيبَنَا إِلَّا مَا كَتَبَ اللَّهُ لَنَا"),
           findsOneWidget);
 
-      // Element 3: Audio recitation listening button with Husary reciter
       expect(find.text("استمع للتلاوة"), findsOneWidget);
       expect(find.text("بصوت الشيخ محمود خليل الحصري"), findsOneWidget);
 
-      // Verify removed elements are NOT present in the details UI
       expect(find.text("لن يصيبك إلا ما كتب الله لك، فألقِ حمولك عليه."),
           findsNothing);
       expect(find.byIcon(Icons.menu_book_rounded), findsNothing);
 
-      // Bottom swipe hint
       expect(
           find.text("اسحب يميناً أو يساراً للتنقل بين الآيات"), findsOneWidget);
     });
@@ -93,7 +86,6 @@ void main() {
 
       expect(find.text("1 / 2"), findsOneWidget);
 
-      // Drag left to go to next page
       await tester.drag(find.byType(PageView), const Offset(-500, 0));
       await tester.pumpAndSettle();
 

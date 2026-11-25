@@ -176,7 +176,6 @@ class LocalNotificationService {
         debugPrint(
             "LocalNotificationService: Notification channel '$mainChannelId' created.");
 
-        // Clean up legacy v1 channels so updated audio attributes take full effect
         try {
           await androidPlugin.deleteNotificationChannel('convey_azan_silent_channel');
           for (final voice in AzanVoice.values) {
@@ -188,7 +187,6 @@ class LocalNotificationService {
               "LocalNotificationService: Error cleaning up legacy notification channels: $e");
         }
 
-        // Silent azan channel v2
         const silentChannel = AndroidNotificationChannel(
           'convey_azan_silent_channel_v2',
           'أذان: إشعار صامت',
@@ -200,7 +198,6 @@ class LocalNotificationService {
         );
         await androidPlugin.createNotificationChannel(silentChannel);
 
-        // Azan channels with audio for each muezzin voice (v2)
         for (final voice in AzanVoice.values) {
           if (voice == AzanVoice.silent) continue;
           final soundName = 'azan_${voice.name}';
@@ -396,7 +393,6 @@ class LocalNotificationService {
       dateTime.second,
     );
 
-    // Buffer to avoid past-due or instantaneous alarm race conditions
     final threshold = now.add(const Duration(seconds: 10));
 
     if (scheduledDate.isBefore(threshold)) {

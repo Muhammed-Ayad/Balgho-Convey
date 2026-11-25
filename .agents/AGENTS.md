@@ -154,6 +154,7 @@ UI → Riverpod Providers → Repositories → Data Sources
 - Follow SOLID principles pragmatically without overengineering.
 - Use early returns when they improve readability.
 - Avoid duplicated code, magic numbers, and unexplained constants.
+- Never add comments above or inside code (neither single-line nor multi-line comments). Code must remain clean and self-documenting without comments.
 - Never manually edit generated files unless required by the generator.
 
 ## 6. UI, UX, and Localization
@@ -262,4 +263,4 @@ Never claim that a command or test passed unless it actually ran successfully.
 
 ## Final Principle
 
-**Follow the existing architecture. Prefer dedicated widget classes over custom functions returning widget trees. Keep changes focused, simple, testable, and maintainable. Never add complexity without a concrete reason.**
+**Follow the existing architecture. Prefer dedicated widget classes over custom functions returning widget trees. Keep changes focused, simple, testable, and maintainable. Never add complexity without a concrete reason. Never add comments above or inside code.**

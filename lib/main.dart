@@ -11,7 +11,6 @@ import 'package:intl/intl.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // The UI is Arabic only, so times read "2:37 م" instead of "2:37 PM".
   Intl.defaultLocale = 'ar';
   await initializeDateFormatting('ar');
   SystemChrome.setSystemUIOverlayStyle(

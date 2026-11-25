@@ -193,7 +193,6 @@ class WidgetsGuideTileWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Home screen widgets exist only in the Android app.
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       return const SizedBox.shrink();
     }

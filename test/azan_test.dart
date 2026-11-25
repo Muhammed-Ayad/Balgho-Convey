@@ -39,7 +39,6 @@ void main() {
       expect(timings.maghrib.isNotEmpty, true);
       expect(timings.isha.isNotEmpty, true);
 
-      // Verify Hijri date is populated
       final hijri = azan.data.date.hijri;
       expect(hijri.day.isNotEmpty, true);
       expect(hijri.year.isNotEmpty, true);
@@ -80,7 +79,6 @@ void main() {
       final repo = AzanRepository(MockLocationService());
       final settingsRepo = AzanSettingsRepository();
 
-      // Winter mode
       await settingsRepo.savePreferences(
         const AzanNotificationPreferences(
           daylightSavingMode: DaylightSavingMode.winter,
@@ -89,7 +87,6 @@ void main() {
       );
       final azanWinter = await repo.getAzan();
 
-      // Summer mode
       await settingsRepo.savePreferences(
         const AzanNotificationPreferences(
           daylightSavingMode: DaylightSavingMode.summer,

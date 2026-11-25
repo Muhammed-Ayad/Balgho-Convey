@@ -57,8 +57,6 @@ class DailyZekrCard extends ConsumerWidget {
             const SizedBox(height: D.sizeMedium),
             SelectableText(
               dailyItem.text,
-              // Quranic duas use the Uthmani font so stacked marks (shadda
-              // with kasra) render correctly; hadiths keep the UI font.
               style: dailyItem.isHadith
                   ? context.textTheme.headlineSmall?.copyWith(
                       fontSize: 18,

@@ -56,7 +56,6 @@ void main() {
 
   group('Quran Model & Logic Tests', () {
     test('Ayah cleanDisplayAyah handles Bismillah correctly', () {
-      // Surah 1 (Al-Fatiha): Ayah 1 keeps Bismillah
       const fatihaAyah1 = Ayah(
         number: 1,
         text: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
@@ -73,7 +72,6 @@ void main() {
         'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
       );
 
-      // Surah 2 (Al-Baqarah): Ayah 1 strips Bismillah prefix
       const baqarahAyah1 = Ayah(
         number: 8,
         text: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ الٓمٓ',
@@ -87,7 +85,6 @@ void main() {
       );
       expect(baqarahAyah1.cleanDisplayAyah(2), 'الٓمٓ');
 
-      // Surah 9 (At-Tawbah): Does not strip anything
       const tawbahAyah1 = Ayah(
         number: 1235,
         text: 'بَرَاءَةٌ مِّنَ اللَّهِ وَرَسُولِهِ',
@@ -162,19 +159,16 @@ void main() {
 
       await container.read(surahListProvider.future);
 
-      // Search by Surah number "114"
       container.read(quranSearchQueryProvider.notifier).state = '114';
       var filtered = container.read(filteredSurahsProvider).value!;
       expect(filtered.length, 1);
       expect(filtered.first.englishName, 'An-Naas');
 
-      // Search by Arabic name "الكهف"
       container.read(quranSearchQueryProvider.notifier).state = 'الكهف';
       filtered = container.read(filteredSurahsProvider).value!;
       expect(filtered.length, 1);
       expect(filtered.first.number, 18);
 
-      // Search by English name "Yaseen"
       container.read(quranSearchQueryProvider.notifier).state = 'Yaseen';
       filtered = container.read(filteredSurahsProvider).value!;
       expect(filtered.length, 1);
@@ -202,7 +196,6 @@ void main() {
       await notifier.decrease();
       expect(container.read(quranFontSizeProvider), 24.0);
 
-      // Clamping test
       await notifier.setFontSize(100.0);
       expect(container.read(quranFontSizeProvider), 42.0);
 

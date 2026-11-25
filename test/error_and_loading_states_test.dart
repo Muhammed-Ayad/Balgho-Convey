@@ -12,7 +12,6 @@ import 'package:great_quran/feature/radios/logic/providers/radios_provider.dart'
 import 'package:great_quran/feature/radios/logic/repo/radios_repository.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-// Failing repository to test error states
 class ThrowingAzanRepository implements IAzanRepository {
   @override
   Future<Azan> getAzan({bool allowPrompt = false}) async {
@@ -171,16 +170,13 @@ void main() {
         ),
       );
 
-      // Initially loading
       expect(find.byType(LoadingWidget), findsOneWidget);
 
-      // Trigger fetch
       final element = tester.element(find.byType(Consumer));
       final container = ProviderScope.containerOf(element);
       await container.read(RadiosNotifier.provider.notifier).getRadios();
       await tester.pumpAndSettle();
 
-      // Now error is displayed
       expect(find.byType(CustomErrorWidget), findsOneWidget);
       expect(find.text("حدث خطأ أثناء تحميل البيانات"), findsOneWidget);
     });

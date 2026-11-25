@@ -153,7 +153,7 @@ class RadioAudioHandler extends BaseAudioHandler
     if (_currentIndex < _playlist.length - 1) {
       _currentIndex++;
     } else {
-      _currentIndex = 0; // حلقة دائرية للتنقل بين المحطات
+      _currentIndex = 0;
     }
     await _playCurrent();
   }
@@ -164,7 +164,7 @@ class RadioAudioHandler extends BaseAudioHandler
     if (_currentIndex > 0) {
       _currentIndex--;
     } else {
-      _currentIndex = _playlist.length - 1; // حلقة دائرية
+      _currentIndex = _playlist.length - 1;
     }
     await _playCurrent();
   }

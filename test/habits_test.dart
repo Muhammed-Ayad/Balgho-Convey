@@ -31,7 +31,6 @@ void main() {
       final item = updated.habits.firstWhere((h) => h.id == targetId);
       expect(item.isCompleted, true);
 
-      // Toggle back
       await repo.toggleHabit(targetId);
       final toggledBack = await repo.getDailyHabits();
       expect(toggledBack.completedCount, 0);
