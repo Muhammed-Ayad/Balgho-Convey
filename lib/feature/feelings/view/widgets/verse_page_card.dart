@@ -67,7 +67,6 @@ class VersePageCard extends StatelessWidget {
               ),
             ),
           ),
-
           Expanded(
             child: Center(
               child: SingleChildScrollView(
@@ -90,9 +89,7 @@ class VersePageCard extends StatelessWidget {
               ),
             ),
           ),
-
           const SizedBox(height: D.sizeSmall),
-
           VerseAudioPlayerBar(
             verse: verse,
             index: index,

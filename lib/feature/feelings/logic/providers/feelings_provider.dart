@@ -1,10 +1,14 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter/foundation.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:great_quran/feature/feelings/logic/models/feeling_item_model.dart';
 import 'package:great_quran/feature/feelings/logic/repo/feelings_repository.dart';
 import 'package:great_quran/feature/radios/logic/providers/audio_notifier.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 
 final feelingsListProvider =
     FutureProvider<List<FeelingItemModel>>((ref) async {
@@ -54,12 +58,14 @@ class VerseAudioState {
 class FeelingAudioNotifier extends StateNotifier<VerseAudioState> {
   final Ref _ref;
   final AudioPlayer _player;
+  final Dio _dio;
   int _currentPlaySession = 0;
   StreamSubscription<void>? _completeSubscription;
   StreamSubscription<PlayerState>? _stateSubscription;
 
-  FeelingAudioNotifier(this._ref, {AudioPlayer? player})
+  FeelingAudioNotifier(this._ref, {AudioPlayer? player, Dio? dio})
       : _player = player ?? AudioPlayer(),
+        _dio = dio ?? Dio(),
         super(const VerseAudioState()) {
     _initSubscriptions();
   }
@@ -79,23 +85,34 @@ class FeelingAudioNotifier extends StateNotifier<VerseAudioState> {
       } else if (playerState == PlayerState.paused &&
           state.status != VerseAudioStatus.paused) {
         state = state.copyWith(status: VerseAudioStatus.paused);
-      } else if (playerState == PlayerState.stopped &&
-          state.status != VerseAudioStatus.initial) {
+      } else if ((playerState == PlayerState.stopped ||
+              playerState == PlayerState.completed) &&
+          state.status != VerseAudioStatus.initial &&
+          state.status != VerseAudioStatus.loading) {
         state = state.copyWith(status: VerseAudioStatus.initial);
       }
     });
   }
 
-  Future<void> playVerse(int index, String url) async {
+  Future<String?> _getVerseAudioDirectory() async {
     try {
-      final radioNotifier = _ref.read(AudioNotifier.provider);
-      if (radioNotifier.isPlaying) {
-        await _ref.read(AudioNotifier.provider.notifier).togglePlayPause();
+      final docsDir = await getApplicationDocumentsDirectory();
+      final dir = Directory('${docsDir.path}/verse_sounds');
+      if (!await dir.exists()) {
+        await dir.create(recursive: true);
       }
-    } catch (e) {
-      debugPrint('Warning: unable to pause radio: $e');
+      return dir.path;
+    } catch (_) {
+      return null;
     }
+  }
 
+  Future<void> playVerse(
+    int index,
+    String url, {
+    int? surahNumber,
+    int? ayahNumber,
+  }) async {
     final session = ++_currentPlaySession;
     state = state.copyWith(
       status: VerseAudioStatus.loading,
@@ -104,15 +121,60 @@ class FeelingAudioNotifier extends StateNotifier<VerseAudioState> {
     );
 
     try {
+      final radioNotifier = _ref.read(AudioNotifier.provider);
+      if (radioNotifier.isPlaying) {
+        await _ref.read(AudioNotifier.provider.notifier).togglePlayPause();
+      }
+    } catch (_) {}
+
+    try {
       await _player.stop();
       if (session != _currentPlaySession) return;
 
-      await _player.play(UrlSource(url)).timeout(
-        const Duration(seconds: 10),
-        onTimeout: () {
-          throw TimeoutException('انتهت مهلة الاتصال بخادم التلاوة');
-        },
-      );
+      final dirPath = await _getVerseAudioDirectory();
+      if (session != _currentPlaySession) return;
+
+      String? filePath;
+      if (dirPath != null && surahNumber != null && ayahNumber != null) {
+        final targetFile =
+            File('$dirPath/verse_${surahNumber}_$ayahNumber.mp3');
+        if (await targetFile.exists() && await targetFile.length() > 500) {
+          filePath = targetFile.path;
+        } else {
+          final tempPath = '${targetFile.path}.tmp';
+          await _dio.download(
+            url,
+            tempPath,
+            options: Options(
+              connectTimeout: const Duration(seconds: 7),
+              receiveTimeout: const Duration(seconds: 12),
+            ),
+          );
+          final tempFile = File(tempPath);
+          if (await tempFile.exists() && await tempFile.length() > 500) {
+            await tempFile.rename(targetFile.path);
+            filePath = targetFile.path;
+          } else {
+            throw Exception('Corrupted audio download');
+          }
+        }
+      }
+
+      if (session != _currentPlaySession) return;
+
+      if (filePath != null) {
+        await _player.play(DeviceFileSource(filePath));
+      } else {
+        await _dio.head(
+          url,
+          options: Options(
+            connectTimeout: const Duration(seconds: 5),
+            receiveTimeout: const Duration(seconds: 5),
+          ),
+        );
+        if (session != _currentPlaySession) return;
+        await _player.play(UrlSource(url));
+      }
 
       if (session != _currentPlaySession) {
         await _player.stop();
@@ -122,10 +184,17 @@ class FeelingAudioNotifier extends StateNotifier<VerseAudioState> {
       state = state.copyWith(status: VerseAudioStatus.playing);
     } catch (e) {
       if (session == _currentPlaySession && mounted) {
-        debugPrint('Error playing verse audio: $e');
         state = state.copyWith(
           status: VerseAudioStatus.error,
           errorMessage: 'تعذر تشغيل التلاوة، يرجى التحقق من اتصال الإنترنت',
+        );
+        Fluttertoast.cancel();
+        Fluttertoast.showToast(
+          msg: 'تعذر تشغيل التلاوة، يرجى التحقق من اتصال الإنترنت',
+          backgroundColor: Colors.red.shade700,
+          textColor: Colors.white,
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
         );
       }
     }
@@ -137,20 +206,17 @@ class FeelingAudioNotifier extends StateNotifier<VerseAudioState> {
       if (mounted) {
         state = state.copyWith(status: VerseAudioStatus.paused);
       }
-    } catch (e) {
-      debugPrint('Error pausing verse audio: $e');
-    }
+    } catch (_) {}
   }
 
   Future<void> stopVerse() async {
+    _currentPlaySession++;
     try {
       await _player.stop();
       if (mounted) {
         state = state.copyWith(status: VerseAudioStatus.initial);
       }
-    } catch (e) {
-      debugPrint('Error stopping verse audio: $e');
-    }
+    } catch (_) {}
   }
 
   void onPageChanged(int newIndex) {

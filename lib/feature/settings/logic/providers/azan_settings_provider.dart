@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:great_quran/core/services/azan_audio_cache_service.dart';
 import 'package:great_quran/core/services/notification_scheduler_service.dart';
 import 'package:great_quran/feature/azan/logic/providers/azan_provider.dart';
@@ -9,35 +11,200 @@ import 'package:great_quran/feature/settings/logic/models/azan_sound_option.dart
 import 'package:great_quran/feature/settings/logic/repo/azan_settings_repository.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+enum AzanAudioPreviewStatus { initial, loading, playing, error }
+
+class AzanAudioPreviewState {
+  final AzanVoice? voice;
+  final AzanAudioPreviewStatus status;
+  final String? errorMessage;
+
+  const AzanAudioPreviewState({
+    this.voice,
+    this.status = AzanAudioPreviewStatus.initial,
+    this.errorMessage,
+  });
+
+  bool get isLoading => status == AzanAudioPreviewStatus.loading;
+  bool get isPlaying => status == AzanAudioPreviewStatus.playing;
+
+  AzanAudioPreviewState copyWith({
+    AzanVoice? voice,
+    AzanAudioPreviewStatus? status,
+    String? errorMessage,
+    bool clearVoice = false,
+  }) {
+    return AzanAudioPreviewState(
+      voice: clearVoice ? null : (voice ?? this.voice),
+      status: status ?? this.status,
+      errorMessage: errorMessage ?? this.errorMessage,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AzanAudioPreviewState &&
+          runtimeType == other.runtimeType &&
+          voice == other.voice &&
+          status == other.status &&
+          errorMessage == other.errorMessage;
+
+  @override
+  int get hashCode => voice.hashCode ^ status.hashCode ^ errorMessage.hashCode;
+}
+
+class AzanAudioPreviewNotifier extends StateNotifier<AzanAudioPreviewState> {
+  final AzanAudioCacheService _cacheService;
+  final AudioPlayer _audioPlayer;
+  int _currentSession = 0;
+  StreamSubscription<void>? _completeSubscription;
+  StreamSubscription<PlayerState>? _stateSubscription;
+
+  AzanAudioPreviewNotifier(this._cacheService, {AudioPlayer? player})
+      : _audioPlayer = player ?? AudioPlayer(),
+        super(const AzanAudioPreviewState()) {
+    _initSubscriptions();
+  }
+
+  void _initSubscriptions() {
+    _completeSubscription = _audioPlayer.onPlayerComplete.listen((_) {
+      if (mounted) {
+        state = const AzanAudioPreviewState();
+      }
+    });
+
+    _stateSubscription =
+        _audioPlayer.onPlayerStateChanged.listen((playerState) {
+      if (!mounted) return;
+      if (playerState == PlayerState.playing &&
+          state.status != AzanAudioPreviewStatus.playing) {
+        state = state.copyWith(status: AzanAudioPreviewStatus.playing);
+      } else if ((playerState == PlayerState.stopped ||
+              playerState == PlayerState.completed) &&
+          state.status != AzanAudioPreviewStatus.initial) {
+        state = const AzanAudioPreviewState();
+      }
+    });
+  }
+
+  Future<void> togglePreview(AzanVoice voice) async {
+    if (voice == AzanVoice.silent || voice.sampleUrl.isEmpty) {
+      return;
+    }
+
+    if (state.voice == voice) {
+      if (state.isLoading || state.isPlaying) {
+        await stop();
+        return;
+      }
+    }
+
+    final session = ++_currentSession;
+    state = AzanAudioPreviewState(
+      voice: voice,
+      status: AzanAudioPreviewStatus.loading,
+    );
+
+    try {
+      await _audioPlayer.stop();
+      if (session != _currentSession) return;
+
+      final cachedPath = await _cacheService.getCachedFilePath(voice);
+      if (session != _currentSession) return;
+
+      if (cachedPath != null && await File(cachedPath).exists()) {
+        if (session != _currentSession) return;
+        await _audioPlayer.play(
+          DeviceFileSource(cachedPath),
+          mode: PlayerMode.mediaPlayer,
+        );
+      } else {
+        String? targetPath;
+        try {
+          targetPath = await _cacheService.ensureCached(voice);
+        } catch (_) {
+          targetPath = null;
+        }
+
+        if (session != _currentSession) return;
+
+        if (targetPath != null && await File(targetPath).exists()) {
+          await _audioPlayer.play(
+            DeviceFileSource(targetPath),
+            mode: PlayerMode.mediaPlayer,
+          );
+        } else {
+          await _audioPlayer.play(
+            UrlSource(voice.sampleUrl),
+            mode: PlayerMode.mediaPlayer,
+          );
+        }
+      }
+
+      if (session != _currentSession) {
+        await _audioPlayer.stop();
+        return;
+      }
+
+      state = state.copyWith(status: AzanAudioPreviewStatus.playing);
+    } catch (_) {
+      if (session == _currentSession && mounted) {
+        state = const AzanAudioPreviewState();
+        Fluttertoast.showToast(
+          msg: "تعذر تشغيل صوت الأذان، يرجى التحقق من اتصال الإنترنت",
+        );
+      }
+    }
+  }
+
+  Future<void> stop() async {
+    _currentSession++;
+    try {
+      await _audioPlayer.stop();
+    } catch (_) {}
+    if (mounted) {
+      state = const AzanAudioPreviewState();
+    }
+  }
+
+  @override
+  void dispose() {
+    _currentSession++;
+    _completeSubscription?.cancel();
+    _stateSubscription?.cancel();
+    _audioPlayer.dispose();
+    super.dispose();
+  }
+}
+
+final azanAudioPreviewProvider = StateNotifierProvider.autoDispose<
+    AzanAudioPreviewNotifier, AzanAudioPreviewState>((ref) {
+  final cacheService = ref.read(AzanAudioCacheService.provider);
+  return AzanAudioPreviewNotifier(cacheService);
+});
+
 class AzanSettingsNotifier
     extends StateNotifier<AsyncValue<AzanNotificationPreferences>> {
   static final provider = StateNotifierProvider<AzanSettingsNotifier,
       AsyncValue<AzanNotificationPreferences>>((ref) {
     return AzanSettingsNotifier(
       ref.read(AzanSettingsRepository.provider),
-      ref.read(AzanAudioCacheService.provider),
       ref,
     );
   });
 
   final IAzanSettingsRepository _repository;
-  final AzanAudioCacheService _cacheService;
   final Ref _ref;
-  final AudioPlayer _audioPlayer = AudioPlayer();
-  AzanVoice? _currentlyPlayingVoice;
 
-  AzanSettingsNotifier(this._repository, this._cacheService, this._ref)
+  AzanSettingsNotifier(this._repository, this._ref)
       : super(const AsyncValue.loading()) {
     loadPreferences();
-    _audioPlayer.onPlayerComplete.listen((_) {
-      _currentlyPlayingVoice = null;
-      if (mounted && state.hasValue) {
-        state = AsyncValue.data(state.value!);
-      }
-    });
   }
 
-  AzanVoice? get currentlyPlayingVoice => _currentlyPlayingVoice;
+  AzanVoice? get currentlyPlayingVoice {
+    final preview = _ref.read(azanAudioPreviewProvider);
+    return preview.isPlaying ? preview.voice : null;
+  }
 
   Future<void> loadPreferences() async {
     state = const AsyncValue.loading();
@@ -141,73 +308,10 @@ class AzanSettingsNotifier
   }
 
   Future<void> stopAudioPreview() async {
-    try {
-      await _audioPlayer.stop();
-    } catch (_) {}
-    _currentlyPlayingVoice = null;
-    if (mounted && state.hasValue) {
-      state = AsyncValue.data(state.value!);
-    }
+    await _ref.read(azanAudioPreviewProvider.notifier).stop();
   }
 
   Future<void> toggleVoicePreview(AzanVoice voice) async {
-    if (_currentlyPlayingVoice == voice) {
-      try {
-        await _audioPlayer.stop();
-      } catch (_) {}
-      _currentlyPlayingVoice = null;
-    } else {
-      try {
-        await _audioPlayer.stop();
-        if (voice.sampleUrl.isNotEmpty) {
-          _currentlyPlayingVoice = voice;
-          if (mounted && state.hasValue) {
-            state = AsyncValue.data(state.value!);
-          }
-
-          final cachedPath = await _cacheService.getCachedFilePath(voice);
-          if (cachedPath != null && await File(cachedPath).exists()) {
-            await _audioPlayer.play(
-              DeviceFileSource(cachedPath),
-              mode: PlayerMode.mediaPlayer,
-            );
-          } else {
-            try {
-              final newPath = await _cacheService.ensureCached(voice);
-              if (newPath != null && await File(newPath).exists()) {
-                await _audioPlayer.play(
-                  DeviceFileSource(newPath),
-                  mode: PlayerMode.mediaPlayer,
-                );
-              } else {
-                await _audioPlayer.play(
-                  UrlSource(voice.sampleUrl),
-                  mode: PlayerMode.mediaPlayer,
-                );
-              }
-            } catch (_) {
-              await _audioPlayer.play(
-                UrlSource(voice.sampleUrl),
-                mode: PlayerMode.mediaPlayer,
-              );
-            }
-          }
-        } else {
-          _currentlyPlayingVoice = null;
-        }
-      } catch (_) {
-        _currentlyPlayingVoice = null;
-      }
-    }
-    if (mounted && state.hasValue) {
-      state = AsyncValue.data(state.value!);
-    }
-  }
-
-  @override
-  void dispose() {
-    _audioPlayer.stop();
-    _audioPlayer.dispose();
-    super.dispose();
+    await _ref.read(azanAudioPreviewProvider.notifier).togglePreview(voice);
   }
 }
