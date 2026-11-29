@@ -191,7 +191,6 @@ class ContactEmailActionCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: D.sizeLarge),
-
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
@@ -223,7 +222,6 @@ class ContactEmailActionCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: D.sizeLarge),
-
           Row(
             children: [
               Expanded(

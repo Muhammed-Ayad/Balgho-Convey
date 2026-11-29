@@ -5,7 +5,8 @@ import 'package:great_quran/feature/nawawi/view/widgets/nawawi_item.dart';
 void main() {
   const sampleHadith = 'إنما الأعمال بالنيات وإنما لكل امرئ ما نوى';
 
-  testWidgets('NawawiHadithCardWidget adapts text color to dark theme onSurface',
+  testWidgets(
+      'NawawiHadithCardWidget adapts text color to dark theme onSurface',
       (tester) async {
     const darkTheme = ColorScheme.dark(
       surface: Color(0xFF121212),
@@ -31,7 +32,8 @@ void main() {
     expect(textWidget.style?.color, equals(const Color(0xFFEEEEEE)));
   });
 
-  testWidgets('NawawiHadithCardWidget adapts text color to light theme onSurface',
+  testWidgets(
+      'NawawiHadithCardWidget adapts text color to light theme onSurface',
       (tester) async {
     const lightTheme = ColorScheme.light(
       surface: Color(0xFFFFFFFF),

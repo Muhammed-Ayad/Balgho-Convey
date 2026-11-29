@@ -29,8 +29,8 @@ class NotificationsSubscriptionNotifier
       final settings = await _ref
           .read(NotificationSettingsRepository.provider)
           .getSettings();
-      state = AsyncValue.data(
-          settings.allNotificationsEnabled && settings.azkarNotificationsEnabled);
+      state = AsyncValue.data(settings.allNotificationsEnabled &&
+          settings.azkarNotificationsEnabled);
     } catch (_) {
       state = const AsyncValue.data(false);
     }

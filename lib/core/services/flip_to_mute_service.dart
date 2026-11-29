@@ -60,7 +60,9 @@ class FlipToMuteService {
           "FlipToMuteService: Phone flipped face down! Muting and stopping azan audio.");
 
       try {
-        await _ref.read(AzanSettingsNotifier.provider.notifier).stopAudioPreview();
+        await _ref
+            .read(AzanSettingsNotifier.provider.notifier)
+            .stopAudioPreview();
       } catch (_) {}
 
       final basePrayerIds = [

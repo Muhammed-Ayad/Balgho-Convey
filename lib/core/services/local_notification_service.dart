@@ -177,7 +177,8 @@ class LocalNotificationService {
             "LocalNotificationService: Notification channel '$mainChannelId' created.");
 
         try {
-          await androidPlugin.deleteNotificationChannel('convey_azan_silent_channel');
+          await androidPlugin
+              .deleteNotificationChannel('convey_azan_silent_channel');
           for (final voice in AzanVoice.values) {
             await androidPlugin
                 .deleteNotificationChannel('convey_azan_channel_${voice.name}');
@@ -287,25 +288,33 @@ class LocalNotificationService {
       final androidPlugin =
           flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<
               AndroidFlutterLocalNotificationsPlugin>();
-      final granted =
-          await androidPlugin?.requestNotificationsPermission() ?? false;
-      debugPrint(
-          "LocalNotificationService: requestNotificationsPermission result = $granted");
+      if (androidPlugin != null) {
+        final granted =
+            await androidPlugin.requestNotificationsPermission() ?? false;
+        debugPrint(
+            "LocalNotificationService: requestNotificationsPermission result = $granted");
 
-      final canExact = await canScheduleExactNotifications();
-      debugPrint(
-          "LocalNotificationService: Initial exact alarm allowed = $canExact");
+        final canExact = await canScheduleExactNotifications();
+        debugPrint(
+            "LocalNotificationService: Initial exact alarm allowed = $canExact");
+        return granted;
+      }
 
-      await flutterLocalNotificationsPlugin
-          .resolvePlatformSpecificImplementation<
-              IOSFlutterLocalNotificationsPlugin>()
-          ?.requestPermissions(
-            alert: true,
-            badge: true,
-            sound: true,
-          );
+      final iosPlugin =
+          flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<
+              IOSFlutterLocalNotificationsPlugin>();
+      if (iosPlugin != null) {
+        final granted = await iosPlugin.requestPermissions(
+          alert: true,
+          badge: true,
+          sound: true,
+        );
+        debugPrint(
+            "LocalNotificationService: iOS requestPermissions result = $granted");
+        return granted ?? false;
+      }
 
-      return granted;
+      return true;
     } catch (e, s) {
       debugPrint(
           "LocalNotificationService: Error requesting notification permissions: $e\n$s");

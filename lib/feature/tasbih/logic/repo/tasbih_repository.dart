@@ -22,7 +22,8 @@ class TasbihRepository implements ITasbihRepository {
     TasbihItem(
       id: 0,
       title: "سُبْحَانَ اللَّهِ",
-      fadl: "«سبحان الله والحمد لله تملآن ما بين السماء والأرض» [صحيح مسلم: 223]",
+      fadl:
+          "«سبحان الله والحمد لله تملآن ما بين السماء والأرض» [صحيح مسلم: 223]",
       target: 33,
     ),
     TasbihItem(
@@ -54,8 +55,7 @@ class TasbihRepository implements ITasbihRepository {
     TasbihItem(
       id: 5,
       title: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
-      fadl:
-          "«كنز من كنوز الجنة» [متفق عليه: البخاري ومسلم من حديث أبي موسى]",
+      fadl: "«كنز من كنوز الجنة» [متفق عليه: البخاري ومسلم من حديث أبي موسى]",
       target: 33,
     ),
     TasbihItem(

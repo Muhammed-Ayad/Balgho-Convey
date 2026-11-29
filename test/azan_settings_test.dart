@@ -15,7 +15,8 @@ void main() {
   group('AzanNotificationDetails tests', () {
     test('Configures raw sound for each muezzin voice accurately', () {
       for (final voice in AzanVoice.values) {
-        final details = LocalNotificationService.getAzanNotificationDetails(voice);
+        final details =
+            LocalNotificationService.getAzanNotificationDetails(voice);
         final android = details.android;
         expect(android, isNotNull);
 
