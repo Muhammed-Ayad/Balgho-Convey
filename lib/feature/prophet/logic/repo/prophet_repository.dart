@@ -45,7 +45,6 @@ class ProphetRepository implements IProphetRepository {
         "عُرف منذ صباه بين قومه بالصادق الأمين."
       ],
     ),
-
     ProphetTopic(
       id: "childhood_youth",
       category: "النسب الشريف والمولد والنشأة",
@@ -77,7 +76,6 @@ class ProphetRepository implements IProphetRepository {
         "شهوده حلف الفضول لنصرة الضعيف والمظلوم."
       ],
     ),
-
     ProphetTopic(
       id: "physical_appearance",
       category: "شمائله وصفاته الخَلقية ﷺ",
@@ -110,7 +108,6 @@ class ProphetRepository implements IProphetRepository {
         "وجود خاتم النبوة الشريف بين كتفيه."
       ],
     ),
-
     ProphetTopic(
       id: "smell_and_manner",
       category: "شمائله وصفاته الخَلقية ﷺ",
@@ -143,7 +140,6 @@ class ProphetRepository implements IProphetRepository {
         "كفه ألين من الحرير والديباج رحمة ورأفة."
       ],
     ),
-
     ProphetTopic(
       id: "mercy_and_character",
       category: "أخلاقه وصفاته الخُلقية ﷺ",
@@ -179,7 +175,6 @@ class ProphetRepository implements IProphetRepository {
         "جوده الذي لا ينقطع وزهده التام في حطام الدنيا."
       ],
     ),
-
     ProphetTopic(
       id: "humility_and_asceticism",
       category: "أخلاقه وصفاته الخُلقية ﷺ",
@@ -214,7 +209,6 @@ class ProphetRepository implements IProphetRepository {
         "مجالسته للفقراء والمساكين وعيادته للمرضى وإجابة دعوة الجميع."
       ],
     ),
-
     ProphetTopic(
       id: "mothers_of_believers",
       category: "زوجاته أمهات المؤمنين ﷺ",
@@ -257,7 +251,6 @@ class ProphetRepository implements IProphetRepository {
         "تزوج النبي ﷺ بحكم ربانية سامية تشريعاً وإكراماً ورحمة وتأليفاً للقلوب."
       ],
     ),
-
     ProphetTopic(
       id: "children_of_prophet",
       category: "أولاده وبناته ﷺ",
@@ -296,7 +289,6 @@ class ProphetRepository implements IProphetRepository {
         "فاطمة الزهراء سيدة نساء أهل الجنة ومن ذريتها انحدر آل البيت الكرام."
       ],
     ),
-
     ProphetTopic(
       id: "major_miracles",
       category: "معجزاته ودلائل نبوته الكبرى",
@@ -333,7 +325,6 @@ class ProphetRepository implements IProphetRepository {
         "نبع الماء وحنين الجذع شهادات حسية متواترة تدل على نبوته ورسالته."
       ],
     ),
-
     ProphetTopic(
       id: "seerah_milestones",
       category: "محطات بارزة في سيرته وغزواته",
@@ -372,7 +363,6 @@ class ProphetRepository implements IProphetRepository {
         "وفاته ﷺ بعد إكمال الدين وبلاغ الأمانة على أكمل وجه."
       ],
     ),
-
     ProphetTopic(
       id: "rights_and_duties",
       category: "حقوقه وواجباتنا نحوه ﷺ",

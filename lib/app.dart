@@ -45,8 +45,6 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   Future<void> _reSyncNotifications() async {
     try {
       final now = DateTime.now();
-      // Throttle: Don't resync on resume if synced recently (within 30 mins)
-      // UNLESS the calendar day changed.
       if (_lastSyncTime != null) {
         final sameDay = _lastSyncTime!.year == now.year &&
             _lastSyncTime!.month == now.month &&

@@ -75,12 +75,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Verify Title
       expect(find.text("بلغوا عني ولو آية"), findsOneWidget);
       expect(find.text("أذكار اليوم والليلة"), findsOneWidget);
       expect(find.text("الخدمات الإسلامية"), findsOneWidget);
 
-      // Verify Feature Cards exist
       expect(find.text("المسبحة الإلكترونية"), findsOneWidget);
       expect(find.text("سجل الورد والعبادات اليومية"), findsOneWidget);
       expect(find.text("اعرف نبيك ﷺ"), findsOneWidget);
@@ -98,7 +96,6 @@ void main() {
       expect(find.text("المسبحة الإلكترونية"), findsOneWidget);
       expect(find.text("سُبْحَانَ اللَّهِ"), findsWidgets);
 
-      // Tap reset
       await tester.tap(find.byIcon(Icons.refresh_rounded));
       await tester.pumpAndSettle();
       expect(find.text("0"), findsOneWidget);
@@ -144,7 +141,6 @@ void main() {
       expect(find.text("اعرف نبيك ﷺ"), findsWidgets);
       expect(find.text("مُحَمَّدٌ رَسُولُ اللَّهِ ﷺ"), findsOneWidget);
 
-      // Enter search text
       await tester.enterText(find.byType(TextField), "القرآن");
       await tester.pumpAndSettle();
 
@@ -230,7 +226,6 @@ void main() {
       expect(find.text("اتجاه القبلة الشريفة"), findsOneWidget);
       expect(find.textContaining("دعاء ما بعد الأذان"), findsOneWidget);
 
-      // Verify DST quick selector chip opens bottom sheet
       final dstChip = find.byType(DstQuickSelectorChip);
       expect(dstChip, findsOneWidget);
       await tester.tap(dstChip);

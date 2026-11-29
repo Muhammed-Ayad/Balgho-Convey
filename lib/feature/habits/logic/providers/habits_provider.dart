@@ -26,4 +26,16 @@ class DailyHabitsNotifier extends StateNotifier<AsyncValue<DailyHabitsState>> {
     await _repository.toggleHabit(habitId);
     state = await AsyncValue.guard(() => _repository.getDailyHabits());
   }
+
+  Future<void> addCustomHabit(HabitItem habit) async {
+    HapticFeedback.lightImpact();
+    await _repository.addCustomHabit(habit);
+    state = await AsyncValue.guard(() => _repository.getDailyHabits());
+  }
+
+  Future<void> deleteCustomHabit(String habitId) async {
+    HapticFeedback.mediumImpact();
+    await _repository.deleteCustomHabit(habitId);
+    state = await AsyncValue.guard(() => _repository.getDailyHabits());
+  }
 }

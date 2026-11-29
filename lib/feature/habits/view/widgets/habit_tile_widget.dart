@@ -6,11 +6,13 @@ import 'package:great_quran/feature/habits/logic/models/habit_item.dart';
 class HabitTileWidget extends StatelessWidget {
   final HabitItem habit;
   final VoidCallback onToggle;
+  final VoidCallback? onDelete;
 
   const HabitTileWidget({
     super.key,
     required this.habit,
     required this.onToggle,
+    this.onDelete,
   });
 
   @override
@@ -100,6 +102,23 @@ class HabitTileWidget extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (habit.isCustom && onDelete != null) ...[
+                  const SizedBox(width: 4),
+                  IconButton(
+                    onPressed: onDelete,
+                    icon: Icon(
+                      Icons.delete_outline_rounded,
+                      color: Colors.red.shade300,
+                      size: 20,
+                    ),
+                    tooltip: "حذف العبادة",
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: 32,
+                      minHeight: 32,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

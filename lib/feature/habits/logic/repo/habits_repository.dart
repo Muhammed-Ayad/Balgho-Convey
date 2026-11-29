@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 abstract class IHabitsRepository {
   Future<DailyHabitsState> getDailyHabits();
   Future<void> toggleHabit(String habitId);
+  Future<void> addCustomHabit(HabitItem habit);
+  Future<void> deleteCustomHabit(String habitId);
 }
 
 class HabitsRepository implements IHabitsRepository {
@@ -17,6 +19,7 @@ class HabitsRepository implements IHabitsRepository {
   static const String _prefKeyHabitsPrefix = 'habits_day_';
   static const String _prefKeyStreak = 'habits_streak_count';
   static const String _prefKeyLastCompletedDate = 'habits_last_completed_date';
+  static const String _prefKeyCustomHabits = 'habits_custom_list';
 
   static final List<HabitItem> _defaultHabits = [
     const HabitItem(
@@ -72,7 +75,7 @@ class HabitsRepository implements IHabitsRepository {
       id: 'azkar_istighfar',
       title: "الاستغفار (100 مرة)",
       description:
-          "اقتداءً بفعله ﷺ [صحيح مسلم: 2702]، وتطبيقاً لوعد الله: ﴿اسْتَغْفِرُوا رَبَّكُمْ إِنَّهُ كَانَ غَفَّارًا * يُرْسِلِ السَّمَاءَ عَلَيْكُم مِّدْرَارًا﴾ [نوح: 10-11]",
+          "اقتداءً بفعله ﷺ [صحيح مسلم: 2702]، وتطبيقاً لوعد الله: ﴿اسْتَغْفِرُوا رَبَّكُمْ إِنَّهُ كَانَ غَفَّارًا * يُرْسِلِ السَّمَاءَ عَلَيْكُم مِّدْرَارًا﴾ [نوح: 10-11]",
       category: HabitCategory.azkar,
     ),
     const HabitItem(
@@ -97,23 +100,47 @@ class HabitsRepository implements IHabitsRepository {
 
   String _getTodayKey() => DateFormat('yyyy-MM-dd').format(DateTime.now());
 
+  Future<List<HabitItem>> _loadCustomHabits(SharedPreferences prefs) async {
+    final json = prefs.getString(_prefKeyCustomHabits);
+    if (json == null || json.isEmpty) return [];
+    try {
+      final List<dynamic> decoded = jsonDecode(json);
+      return decoded
+          .map((e) => HabitItem.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> _saveCustomHabits(
+    SharedPreferences prefs,
+    List<HabitItem> customs,
+  ) async {
+    final encoded = jsonEncode(customs.map((h) => h.toJson()).toList());
+    await prefs.setString(_prefKeyCustomHabits, encoded);
+  }
+
   @override
   Future<DailyHabitsState> getDailyHabits() async {
     final prefs = await SharedPreferences.getInstance();
     final todayKey = _getTodayKey();
     final savedJson = prefs.getString('$_prefKeyHabitsPrefix$todayKey');
+    final customHabits = await _loadCustomHabits(prefs);
+
+    final allHabits = [..._defaultHabits, ...customHabits];
 
     List<HabitItem> habits;
     if (savedJson != null && savedJson.isNotEmpty) {
       final List<dynamic> decoded = jsonDecode(savedJson);
       final savedMap = {for (var it in decoded) it['id']: it['isCompleted']};
-      habits = _defaultHabits.map((def) {
+      habits = allHabits.map((def) {
         return def.copyWith(
           isCompleted: savedMap[def.id] as bool? ?? false,
         );
       }).toList();
     } else {
-      habits = _defaultHabits;
+      habits = allHabits;
     }
 
     final streak = prefs.getInt(_prefKeyStreak) ?? 0;
@@ -149,5 +176,21 @@ class HabitsRepository implements IHabitsRepository {
         await prefs.setString(_prefKeyLastCompletedDate, todayKey);
       }
     }
+  }
+
+  @override
+  Future<void> addCustomHabit(HabitItem habit) async {
+    final prefs = await SharedPreferences.getInstance();
+    final customs = await _loadCustomHabits(prefs);
+    customs.add(habit.copyWith(isCustom: true, category: HabitCategory.custom));
+    await _saveCustomHabits(prefs, customs);
+  }
+
+  @override
+  Future<void> deleteCustomHabit(String habitId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final customs = await _loadCustomHabits(prefs);
+    customs.removeWhere((h) => h.id == habitId);
+    await _saveCustomHabits(prefs, customs);
   }
 }

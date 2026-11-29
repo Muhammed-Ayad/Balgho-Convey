@@ -12,7 +12,7 @@ import 'package:great_quran/feature/settings/logic/providers/azan_settings_provi
 import 'package:great_quran/feature/settings/view/widgets/daylight_saving_sheet.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:in_app_review/in_app_review.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:great_quran/core/helpers/share_helper.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -193,7 +193,6 @@ class WidgetsGuideTileWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Home screen widgets exist only in the Android app.
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       return const SizedBox.shrink();
     }
@@ -323,15 +322,13 @@ class ShareAppTileWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SettingsActionCardWidget(
-      icon: Icons.share_rounded,
-      title: context.l10n.titleShare,
-      subtitle: "شارك التطبيق ليعم الخير ولك الأجر",
-      onTap: () {
-        Share.share(
-          defaultTargetPlatform == TargetPlatform.iOS
-              ? AppEndpoints.linkAppStore
-              : AppEndpoints.linkPlayGoogle,
+    return Builder(
+      builder: (btnContext) {
+        return SettingsActionCardWidget(
+          icon: Icons.share_rounded,
+          title: context.l10n.titleShare,
+          subtitle: "شارك التطبيق ليعم الخير ولك الأجر",
+          onTap: () => ShareHelper.shareApp(btnContext),
         );
       },
     );
@@ -349,10 +346,17 @@ class RateAppTileWidget extends StatelessWidget {
       subtitle: "قيّم التطبيق على متجر التطبيقات",
       onTap: () async {
         final InAppReview inAppReview = InAppReview.instance;
-        if (await inAppReview.isAvailable()) {
-          inAppReview.requestReview();
+        try {
+          if (await inAppReview.isAvailable()) {
+            await inAppReview.requestReview();
+          } else {
+            await inAppReview.openStoreListing(
+                appStoreId: AppEndpoints.appStoreId);
+          }
+        } catch (_) {
+          await inAppReview.openStoreListing(
+              appStoreId: AppEndpoints.appStoreId);
         }
-        inAppReview.openStoreListing(appStoreId: AppEndpoints.appStoreId);
       },
     );
   }
@@ -432,7 +436,7 @@ class AppInfoWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Text(
-        "الإصدار 1.5.8\nجعلها الله في ميزان حسنات الجميع",
+        "الإصدار 1.5.9\nجعلها الله في ميزان حسنات الجميع",
         style: context.textTheme.bodySmall?.copyWith(
           fontSize: 12,
           color: Colors.grey.shade500,

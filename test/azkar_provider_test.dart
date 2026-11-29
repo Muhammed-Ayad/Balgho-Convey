@@ -34,7 +34,6 @@ void main() {
           .items
           .first;
 
-      // Increment all the way to targetCount
       for (int i = 0; i < initialItem.targetCount; i++) {
         notifier.increment(initialItem.id);
       }
@@ -48,7 +47,6 @@ void main() {
       expect(updatedItem.isCompleted, true);
       expect(updatedItem.remainingCount, 0);
       expect(updatedState.completedItems, 1);
-      // Item must disappear from activeItems
       expect(
           updatedState.activeItems.any((it) => it.id == initialItem.id), false);
     });

@@ -16,8 +16,7 @@ import 'package:great_quran/feature/notifications/view/screens/notifications_set
 import 'package:great_quran/feature/prophet/logic/models/prophet_topic.dart';
 import 'package:great_quran/feature/prophet/view/screens/prophet_detail_screen.dart';
 import 'package:great_quran/feature/prophet/view/screens/prophet_screen.dart';
-import 'package:great_quran/feature/quran/view/screens/quran_index_screen.dart';
-import 'package:great_quran/feature/quran/view/screens/surah_detail_screen.dart';
+
 import 'package:great_quran/feature/radios/logic/models/radio.dart';
 import 'package:great_quran/feature/radios/view/screens/audio_page.dart';
 import 'package:great_quran/feature/radios/view/screens/radio_categories_screen.dart';
@@ -144,25 +143,6 @@ final appRouter = GoRouter(
     GoRoute(
       path: Routes.tasbihRoute,
       builder: (context, state) => const TasbihScreen(),
-    ),
-    GoRoute(
-      path: Routes.quranRoute,
-      builder: (context, state) => const QuranIndexScreen(),
-    ),
-    GoRoute(
-      path: Routes.surahRoute,
-      builder: (context, state) {
-        if (state.extra is int) {
-          return SurahDetailScreen(surahNumber: state.extra as int);
-        } else if (state.extra is Map<String, dynamic>) {
-          final map = state.extra as Map<String, dynamic>;
-          return SurahDetailScreen(
-            surahNumber: map['surahNumber'] as int,
-            initialAyahNumber: map['ayahNumber'] as int?,
-          );
-        }
-        return const SurahDetailScreen(surahNumber: 1);
-      },
     ),
     GoRoute(
       path: Routes.prophetRoute,

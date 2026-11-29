@@ -7,7 +7,7 @@ import 'package:great_quran/core/routes/routes_manager.dart';
 import 'package:great_quran/core/theme/dimensions.dart';
 import 'package:great_quran/feature/favorites/logic/models/favorite_item.dart';
 import 'package:great_quran/feature/radios/logic/models/radio.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:great_quran/core/helpers/share_helper.dart';
 
 class FavoriteItemCard extends StatelessWidget {
   final FavoriteItem item;
@@ -133,12 +133,20 @@ class FavoriteItemCard extends StatelessWidget {
                               );
                             },
                           ),
-                          IconButton(
-                            icon: const Icon(Icons.share_rounded, size: 18),
-                            constraints: const BoxConstraints(),
-                            padding: const EdgeInsets.symmetric(horizontal: 6),
-                            tooltip: "مشاركة",
-                            onPressed: () => Share.share(item.content),
+                          Builder(
+                            builder: (btnContext) {
+                              return IconButton(
+                                icon: const Icon(Icons.share_rounded, size: 18),
+                                constraints: const BoxConstraints(),
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 6),
+                                tooltip: "مشاركة",
+                                onPressed: () => ShareHelper.share(
+                                  btnContext,
+                                  item.content,
+                                ),
+                              );
+                            },
                           ),
                         ],
                         IconButton(

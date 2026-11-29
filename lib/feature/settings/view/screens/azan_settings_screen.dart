@@ -27,6 +27,7 @@ class _AzanSettingsScreenState extends ConsumerState<AzanSettingsScreen> {
 
   @override
   void dispose() {
+    ref.read(azanAudioPreviewProvider.notifier).stop();
     _notifier.stopAudioPreview();
     super.dispose();
   }
@@ -34,10 +35,12 @@ class _AzanSettingsScreenState extends ConsumerState<AzanSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(AzanSettingsNotifier.provider);
+    final previewState = ref.watch(azanAudioPreviewProvider);
     final notifier = _notifier;
 
     return PopScope(
       onPopInvokedWithResult: (didPop, result) {
+        ref.read(azanAudioPreviewProvider.notifier).stop();
         notifier.stopAudioPreview();
       },
       child: Scaffold(
@@ -70,14 +73,20 @@ class _AzanSettingsScreenState extends ConsumerState<AzanSettingsScreen> {
                 const AzanSectionTitle(title: "اختيار صوت المؤذن"),
                 ...AzanVoice.values.map((voice) {
                   final isSelected = prefs.selectedVoice == voice;
-                  final isPlayingThis = notifier.currentlyPlayingVoice == voice;
+                  final isPlayingThis =
+                      previewState.voice == voice && previewState.isPlaying;
+                  final isLoadingThis =
+                      previewState.voice == voice && previewState.isLoading;
 
                   return AzanVoiceOptionCard(
                     voice: voice,
                     isSelected: isSelected,
                     isPlaying: isPlayingThis,
+                    isLoading: isLoadingThis,
                     onSelect: () => notifier.setVoice(voice),
-                    onTogglePreview: () => notifier.toggleVoicePreview(voice),
+                    onTogglePreview: () => ref
+                        .read(azanAudioPreviewProvider.notifier)
+                        .togglePreview(voice),
                   );
                 }),
                 const SizedBox(height: D.sizeMedium),
@@ -304,6 +313,7 @@ class AzanVoiceOptionCard extends StatelessWidget {
   final AzanVoice voice;
   final bool isSelected;
   final bool isPlaying;
+  final bool isLoading;
   final VoidCallback onSelect;
   final VoidCallback onTogglePreview;
 
@@ -312,6 +322,7 @@ class AzanVoiceOptionCard extends StatelessWidget {
     required this.voice,
     required this.isSelected,
     required this.isPlaying,
+    this.isLoading = false,
     required this.onSelect,
     required this.onTogglePreview,
   });
@@ -389,14 +400,28 @@ class AzanVoiceOptionCard extends StatelessWidget {
                 ),
                 if (voice.sampleUrl.isNotEmpty) ...[
                   IconButton(
-                    icon: Icon(
-                      isPlaying
-                          ? Icons.pause_circle_filled_rounded
-                          : Icons.play_circle_fill_rounded,
-                      color: primary,
-                      size: 28,
-                    ),
-                    tooltip: isPlaying ? "إيقاف المعاينة" : "معاينة الصوت",
+                    icon: isLoading
+                        ? SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.2,
+                              valueColor:
+                                  AlwaysStoppedAnimation<Color>(primary),
+                            ),
+                          )
+                        : Icon(
+                            isPlaying
+                                ? Icons.pause_circle_filled_rounded
+                                : Icons.play_circle_fill_rounded,
+                            color: primary,
+                            size: 28,
+                          ),
+                    tooltip: isLoading
+                        ? "جاري التحميل..."
+                        : isPlaying
+                            ? "إيقاف المعاينة"
+                            : "معاينة الصوت",
                     onPressed: onTogglePreview,
                   ),
                 ],

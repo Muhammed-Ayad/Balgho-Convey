@@ -11,7 +11,7 @@ import 'package:great_quran/feature/daily_zekr/logic/providers/daily_zekr_provid
 import 'package:great_quran/feature/favorites/logic/models/favorite_item.dart';
 import 'package:great_quran/feature/favorites/logic/providers/favorites_provider.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:great_quran/core/helpers/share_helper.dart';
 
 class DailyZekrCard extends ConsumerWidget {
   const DailyZekrCard({super.key});
@@ -57,8 +57,6 @@ class DailyZekrCard extends ConsumerWidget {
             const SizedBox(height: D.sizeMedium),
             SelectableText(
               dailyItem.text,
-              // Quranic duas use the Uthmani font so stacked marks (shadda
-              // with kasra) render correctly; hadiths keep the UI font.
               style: dailyItem.isHadith
                   ? context.textTheme.headlineSmall?.copyWith(
                       fontSize: 18,
@@ -196,12 +194,15 @@ class DailyZekrFooterWidget extends StatelessWidget {
                 );
               },
             ),
-            IconButton(
-              icon: Icon(Icons.share_rounded, size: 18, color: primary),
-              tooltip: "مشاركة الأجر",
-              onPressed: () {
-                Share.share(
-                  "${item.text}\n[${item.reference}]\nعبر تطبيق بلغوا",
+            Builder(
+              builder: (btnContext) {
+                return IconButton(
+                  icon: Icon(Icons.share_rounded, size: 18, color: primary),
+                  tooltip: "مشاركة الأجر",
+                  onPressed: () => ShareHelper.share(
+                    btnContext,
+                    "${item.text}\n[${item.reference}]\nعبر تطبيق بلغوا",
+                  ),
                 );
               },
             ),

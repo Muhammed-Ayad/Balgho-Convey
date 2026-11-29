@@ -59,12 +59,12 @@ class FlipToMuteService {
       debugPrint(
           "FlipToMuteService: Phone flipped face down! Muting and stopping azan audio.");
 
-      // 1. Stop audio preview if currently playing
       try {
-        await _ref.read(AzanSettingsNotifier.provider.notifier).stopAudioPreview();
+        await _ref
+            .read(AzanSettingsNotifier.provider.notifier)
+            .stopAudioPreview();
       } catch (_) {}
 
-      // 2. Dismiss active prayer azan notifications from notification tray
       final basePrayerIds = [
         NotificationSchedulerService.idFajr,
         NotificationSchedulerService.idDhuhr,

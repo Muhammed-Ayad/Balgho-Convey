@@ -7,7 +7,7 @@ import 'package:great_quran/feature/azkar/logic/providers/azkar_category_provide
 import 'package:great_quran/feature/favorites/logic/models/favorite_item.dart';
 import 'package:great_quran/feature/favorites/logic/providers/favorites_provider.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:great_quran/core/helpers/share_helper.dart';
 
 class ZekrCard extends ConsumerStatefulWidget {
   final ZekrProgressItem item;
@@ -354,13 +354,15 @@ class ZekrActionButtonsWidget extends ConsumerWidget {
             );
           },
         ),
-        IconButton(
-          constraints: const BoxConstraints(),
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-          icon: Icon(Icons.share_rounded, size: 18, color: primary),
-          tooltip: context.l10n.titleShare,
-          onPressed: () {
-            Share.share(zekrText);
+        Builder(
+          builder: (btnContext) {
+            return IconButton(
+              constraints: const BoxConstraints(),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              icon: Icon(Icons.share_rounded, size: 18, color: primary),
+              tooltip: context.l10n.titleShare,
+              onPressed: () => ShareHelper.share(btnContext, zekrText),
+            );
           },
         ),
       ],

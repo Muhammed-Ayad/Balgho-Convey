@@ -25,7 +25,6 @@ void main() {
         expect(topic.category.isNotEmpty, true);
         expect(topic.content.isNotEmpty, true);
         expect(topic.summary.isNotEmpty, true);
-        // Every single topic MUST have authentic sources
         expect(topic.sources.isNotEmpty, true);
       }
     });
@@ -70,7 +69,6 @@ void main() {
       final initialList = container.read(filteredProphetTopicsProvider);
       expect(initialList.isNotEmpty, true);
 
-      // Search for a specific keyword
       container
           .read(ProphetFilterNotifier.provider.notifier)
           .updateSearch("القرآن");

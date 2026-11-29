@@ -8,7 +8,6 @@ void main() {
     late List<dynamic> feelingsJson;
 
     setUpAll(() async {
-      // 1. Load authenticated quran.json directly from disk
       final quranFile = File('assets/json/quran.json');
       expect(quranFile.existsSync(), isTrue,
           reason: 'assets/json/quran.json must exist');
@@ -20,7 +19,6 @@ void main() {
         for (var s in surahsList) s['number'] as int: s as Map<String, dynamic>
       };
 
-      // 2. Load feelings_verses.json
       final feelingsFile = File('assets/json/feelings_verses.json');
       expect(feelingsFile.existsSync(), isTrue,
           reason: 'assets/json/feelings_verses.json must exist');

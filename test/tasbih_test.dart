@@ -38,7 +38,6 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      // Wait for initialization
       await container.read(tasbihProvider.notifier).stream.first;
 
       final state = container.read(tasbihProvider).value!;

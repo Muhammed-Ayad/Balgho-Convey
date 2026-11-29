@@ -58,8 +58,6 @@ class NotificationSchedulerService {
 
   static const int idTestNotification = 999;
 
-  /// Number of days to schedule in advance. A rolling 7-day schedule
-  /// ensures exact times without relying on buggy native daily repeats.
   static const int daysToSchedule = 7;
   static const int dayOffsetMultiplier = 10000;
 
@@ -294,7 +292,8 @@ class NotificationSchedulerService {
       if (settings.morningAzkar) {
         await _notificationService.scheduleNotification(
           id: idMorningAzkar + idOffset,
-          dateTime: DateTime(targetDate.year, targetDate.month, targetDate.day, 7, 0),
+          dateTime:
+              DateTime(targetDate.year, targetDate.month, targetDate.day, 7, 0),
           title: "أذكار الصباح ☀️",
           body: "أصبحنا وأصبح الملك لله.. ابدأ يومك بذكر الله وتوكل عليه.",
           payload: "0",
@@ -304,9 +303,11 @@ class NotificationSchedulerService {
       if (settings.eveningAzkar) {
         await _notificationService.scheduleNotification(
           id: idEveningAzkar + idOffset,
-          dateTime: DateTime(targetDate.year, targetDate.month, targetDate.day, 17, 0),
+          dateTime: DateTime(
+              targetDate.year, targetDate.month, targetDate.day, 17, 0),
           title: "أذكار المساء 🌙",
-          body: "أمسينا وأمسى الملك لله.. حصّن نفسك وعائلتك بورد المساء المبارك.",
+          body:
+              "أمسينا وأمسى الملك لله.. حصّن نفسك وعائلتك بورد المساء المبارك.",
           payload: "1",
         );
       }
@@ -314,7 +315,8 @@ class NotificationSchedulerService {
       if (settings.sleepAzkar) {
         await _notificationService.scheduleNotification(
           id: idSleepAzkar + idOffset,
-          dateTime: DateTime(targetDate.year, targetDate.month, targetDate.day, 22, 30),
+          dateTime: DateTime(
+              targetDate.year, targetDate.month, targetDate.day, 22, 30),
           title: "أذكار النوم والسكينة 🛏️",
           body:
               "باسمك ربي وضعت جنبي وبك أرفعه.. اختم يومك بذكر الله ونم مطمئناً.",
@@ -325,7 +327,8 @@ class NotificationSchedulerService {
       if (settings.wakeUpAzkar) {
         await _notificationService.scheduleNotification(
           id: idWakeUpAzkar + idOffset,
-          dateTime: DateTime(targetDate.year, targetDate.month, targetDate.day, 6, 0),
+          dateTime:
+              DateTime(targetDate.year, targetDate.month, targetDate.day, 6, 0),
           title: "أذكار الاستيقاظ من النوم 🌤️",
           body: "الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور.",
           payload: "wakeup",
@@ -345,7 +348,8 @@ class NotificationSchedulerService {
       if (settings.dailyZekrEnabled) {
         await _notificationService.scheduleNotification(
           id: idDailyZekr + idOffset,
-          dateTime: DateTime(targetDate.year, targetDate.month, targetDate.day, 9, 0),
+          dateTime:
+              DateTime(targetDate.year, targetDate.month, targetDate.day, 9, 0),
           title: "ذكر اليوم المبارك 🌿",
           body:
               "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.",
@@ -356,7 +360,8 @@ class NotificationSchedulerService {
       if (settings.dailyHadithEnabled) {
         await _notificationService.scheduleNotification(
           id: idDailyHadith + idOffset,
-          dateTime: DateTime(targetDate.year, targetDate.month, targetDate.day, 13, 30),
+          dateTime: DateTime(
+              targetDate.year, targetDate.month, targetDate.day, 13, 30),
           title: "قبس من الهدي النبوي 📖",
           body:
               "قال ﷺ: «كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن: سبحان الله وبحمده، سبحان الله العظيم».",
@@ -378,7 +383,8 @@ class NotificationSchedulerService {
       if (settings.duhaPrayer) {
         await _notificationService.scheduleNotification(
           id: idDuha + idOffset,
-          dateTime: DateTime(targetDate.year, targetDate.month, targetDate.day, 9, 30),
+          dateTime: DateTime(
+              targetDate.year, targetDate.month, targetDate.day, 9, 30),
           title: "صلاة الضحى (صلاة الأوابين) ☀️",
           body:
               "ركعتا الضحى تُجزئان عن صدقة مفاصل الجسد (صلاة الأوابين).. لا تفوت أجرها العظيم.",
@@ -389,7 +395,8 @@ class NotificationSchedulerService {
       if (settings.qiyamNight) {
         await _notificationService.scheduleNotification(
           id: idQiyam + idOffset,
-          dateTime: DateTime(targetDate.year, targetDate.month, targetDate.day, 3, 30),
+          dateTime: DateTime(
+              targetDate.year, targetDate.month, targetDate.day, 3, 30),
           title: "قيام الليل والوتر 🌌",
           body:
               "ينزل ربنا تبارك وتعالى كل ليلة إلى السماء الدنيا حين يبقى ثلث الليل الآخر فيقول: هل من سائل يُعطى؟ أوتِر ولو بركعة.",
@@ -411,7 +418,8 @@ class NotificationSchedulerService {
       if (settings.fridayKahf && targetDate.weekday == DateTime.friday) {
         await _notificationService.scheduleNotification(
           id: idFridayKahf + idOffset,
-          dateTime: DateTime(targetDate.year, targetDate.month, targetDate.day, 8, 30),
+          dateTime: DateTime(
+              targetDate.year, targetDate.month, targetDate.day, 8, 30),
           title: "يوم الجمعة المبارك 🕌",
           body:
               "نورٌ ما بين الجمعتين.. لا تنسَ قراءة سورة الكهف والإكثار من الصلاة على الحبيب ﷺ.",
@@ -423,7 +431,8 @@ class NotificationSchedulerService {
         if (targetDate.weekday == DateTime.sunday) {
           await _notificationService.scheduleNotification(
             id: idFastingMonday + idOffset,
-            dateTime: DateTime(targetDate.year, targetDate.month, targetDate.day, 20, 30),
+            dateTime: DateTime(
+                targetDate.year, targetDate.month, targetDate.day, 20, 30),
             title: "سنة صيام الإثنين 🌸",
             body: "غداً الإثنين، تُعرض فيه الأعمال على الله.. فكن من الصائمين.",
             payload: "fasting_monday",
@@ -433,7 +442,8 @@ class NotificationSchedulerService {
         if (targetDate.weekday == DateTime.wednesday) {
           await _notificationService.scheduleNotification(
             id: idFastingThursday + idOffset,
-            dateTime: DateTime(targetDate.year, targetDate.month, targetDate.day, 20, 30),
+            dateTime: DateTime(
+                targetDate.year, targetDate.month, targetDate.day, 20, 30),
             title: "سنة صيام الخميس 🌸",
             body: "غداً الخميس، تُعرض فيه الأعمال على الله.. فكن من الصائمين.",
             payload: "fasting_thursday",
@@ -446,7 +456,8 @@ class NotificationSchedulerService {
         if (hijri.hDay == 12) {
           await _notificationService.scheduleNotification(
             id: idFastingWhiteDays + idOffset,
-            dateTime: DateTime(targetDate.year, targetDate.month, targetDate.day, 20, 30),
+            dateTime: DateTime(
+                targetDate.year, targetDate.month, targetDate.day, 20, 30),
             title: "صيام الأيام البيض 🌕",
             body:
                 "غداً بداية الأيام البيض (13، 14، 15) من الشهر الهجري.. صمها تُكتب لك صدقة عظيمة.",

@@ -45,7 +45,6 @@ class VersePageCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          // 1. اسم السورة ورقم الآية
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: 16,
@@ -68,8 +67,6 @@ class VersePageCard extends StatelessWidget {
               ),
             ),
           ),
-
-          // 2. نص الآية القرآنية كاملًا - في المنتصف بحجم ثابت ومريح للعين
           Expanded(
             child: Center(
               child: SingleChildScrollView(
@@ -92,10 +89,7 @@ class VersePageCard extends StatelessWidget {
               ),
             ),
           ),
-
           const SizedBox(height: D.sizeSmall),
-
-          // 3. زر الاستماع إلى التلاوة
           VerseAudioPlayerBar(
             verse: verse,
             index: index,
