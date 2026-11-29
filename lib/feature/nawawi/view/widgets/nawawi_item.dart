@@ -5,7 +5,7 @@ import 'package:great_quran/core/helpers/extensions.dart';
 import 'package:great_quran/core/theme/dimensions.dart';
 import 'package:great_quran/feature/nawawi/logic/models/nawawi.dart';
 import 'package:great_quran/feature/nawawi/view/widgets/nawawi_explanation_sheet.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:great_quran/core/helpers/share_helper.dart';
 
 class NawawiItem extends StatelessWidget {
   final Nawawi nawawi;
@@ -106,10 +106,17 @@ class NawawiItemHeaderWidget extends StatelessWidget {
                   );
                 },
               ),
-              IconButton(
-                icon: const Icon(Icons.share_rounded, size: 20),
-                tooltip: "مشاركة الحديث",
-                onPressed: () => Share.share("$title\n\n$hadithText"),
+              Builder(
+                builder: (btnContext) {
+                  return IconButton(
+                    icon: const Icon(Icons.share_rounded, size: 20),
+                    tooltip: "مشاركة الحديث",
+                    onPressed: () => ShareHelper.share(
+                      btnContext,
+                      "$title\n\n$hadithText",
+                    ),
+                  );
+                },
               ),
             ],
           ),

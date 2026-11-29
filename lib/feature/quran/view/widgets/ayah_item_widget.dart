@@ -6,7 +6,7 @@ import 'package:great_quran/feature/quran/logic/models/ayah.dart';
 import 'package:great_quran/feature/quran/logic/models/surah.dart';
 import 'package:great_quran/feature/quran/logic/providers/quran_provider.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:great_quran/core/helpers/share_helper.dart';
 
 class AyahItemWidget extends ConsumerWidget {
   final Ayah ayah;
@@ -147,19 +147,24 @@ class AyahItemWidget extends ConsumerWidget {
                       );
                     },
                   ),
-                  IconButton(
-                    icon: const Icon(
-                      Icons.share_outlined,
-                      color: Colors.grey,
-                      size: 18,
-                    ),
-                    tooltip: "مشاركة الآية",
-                    onPressed: () {
-                      final textToShare =
-                          "$cleanedText $verseMarker\n[${surah.name}: ${ayah.numberInSurah}]\nمن تطبيق بلغوا";
-                      Share.share(
-                        textToShare,
-                        subject: surah.name,
+                  Builder(
+                    builder: (btnContext) {
+                      return IconButton(
+                        icon: const Icon(
+                          Icons.share_outlined,
+                          color: Colors.grey,
+                          size: 18,
+                        ),
+                        tooltip: "مشاركة الآية",
+                        onPressed: () {
+                          final textToShare =
+                              "$cleanedText $verseMarker\n[${surah.name}: ${ayah.numberInSurah}]\nمن تطبيق بلغوا";
+                          ShareHelper.share(
+                            btnContext,
+                            textToShare,
+                            subject: surah.name,
+                          );
+                        },
                       );
                     },
                   ),

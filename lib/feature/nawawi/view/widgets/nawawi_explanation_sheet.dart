@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:great_quran/core/helpers/constants.dart';
 import 'package:great_quran/core/helpers/extensions.dart';
 import 'package:great_quran/core/theme/dimensions.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:great_quran/core/helpers/share_helper.dart';
 
 class NawawiExplanationSheet extends StatelessWidget {
   final String title;
@@ -87,11 +87,17 @@ class NawawiExplanationSheet extends StatelessWidget {
                         );
                       },
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.share_rounded, size: 20),
-                      tooltip: "مشاركة الشرح",
-                      onPressed: () =>
-                          Share.share("شرح $title:\n\n$description"),
+                    Builder(
+                      builder: (btnContext) {
+                        return IconButton(
+                          icon: const Icon(Icons.share_rounded, size: 20),
+                          tooltip: "مشاركة الشرح",
+                          onPressed: () => ShareHelper.share(
+                            btnContext,
+                            "شرح $title:\n\n$description",
+                          ),
+                        );
+                      },
                     ),
                     IconButton(
                       icon: const Icon(Icons.close_rounded),
